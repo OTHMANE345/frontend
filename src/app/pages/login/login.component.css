@@ -1,19 +1,11 @@
-:root {
-  --primary-color: #6367ff;
-  --secondary-color: #8494ff;
-  --background-start: #3174c2;
-  --background-end: #9514af;
-  --button-gradient-start: hsl(223, 53%, 58%);
-  --button-gradient-end: #525c7f;
-  --text-dark: black;
-  --text-gary: gray;
-  --white: white;
-  --border-light: #8080802e;
-}
+
 body {
   min-height: 100vh;
-  /* background: linear-gradient(45deg, #F6F1E9, #f5f4f2); */
-  background: linear-gradient(135deg, #3174c2 0%, #9514af 100%);
+  background: linear-gradient(
+    135deg,
+    var(--background-start) 0%,
+    var(--background-end) 100%
+  );
 
   display: flex;
   justify-content: center;
@@ -23,7 +15,7 @@ body {
 .login_container {
   width: 100%;
   max-width: 400px;
-  background: #fff;
+  background: var(--white);
   padding: 22px;
   border-radius: 30px;
   box-shadow: 0px 3px 15px #80808063;
@@ -32,32 +24,27 @@ body {
 
 .icon_login {
   width: fit-content;
-  /* background-color: #DDDAD0; */
-  background: white;
+  background: var(--white);
   padding: 11px;
   border-radius: 50%;
   margin: 0 auto;
   display: flex;
   justify-content: center;
   align-items: center;
-  /* box-shadow: 0px 1px 4px 3px #00000012;    */
   margin-bottom: 26px;
-  /* border: 3px solid #610997; */
-
-  background: linear-gradient(45deg, #3555e7, #668bb5);
+  background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
 }
 
 .icon_login svg {
   width: 30px;
-  color: white;
-  /* color: #610997; */
+  color: var(--white);
   font-weight: 900;
 }
 
 h1 {
   font-size: 20px;
   font-weight: 900;
-  color: #262626;
+  color: var(--text-dark);
   text-align: center;
   margin-bottom: 6px;
 }
@@ -66,7 +53,7 @@ p {
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.5px;
-  color: gray;
+  color: var(--text-gray);
   text-align: center;
   margin-bottom: 22px;
 }
@@ -81,24 +68,23 @@ p {
 label {
   font-size: 12px;
   font-weight: 700;
-  color: #1b211a;
+  color: var(--text-dark);
   margin-bottom: 5px;
 }
 
 input {
   padding: 8px 12px;
   border-radius: 6px;
-  border: 2px solid #8080802e;
+  border: 2px solid var(--border-light);
   width: 100%;
-  /* box-shadow: 0px 1px 4px 3px #00000012; */
   outline: none;
   margin-bottom: 12px;
   font-size: 12px;
 }
 
 input:focus {
-  border-color: #3555e7c4;
-  box-shadow: 0px 1px 4px 3px #00000012;
+  border-color: var(--input-focus);
+  box-shadow: 0px 1px 4px 3px var(--input-focus-shadow);
 }
 
 .forgot_password {
@@ -107,7 +93,7 @@ input:focus {
 
 a {
   text-decoration: none;
-  color: #2481d3c7;
+  color: var(--link-primary);
   font-weight: 600;
   font-size: 12px;
 }
@@ -123,8 +109,12 @@ a:hover {
   border-radius: 6px;
   color: white;
   font-weight: 900;
-  background: linear-gradient(45deg, #5a7acd, #525c7f);
-  box-shadow: 0px 1px 4px 3px #525c7f26;
+  background: linear-gradient(
+    45deg,
+    var(--button-gradient-start),
+    var(--button-gradient-end)
+  );
+  box-shadow: 0px 1px 4px 3px var(--shadow-primary);
   cursor: pointer;
   margin-top: 18px;
   margin-bottom: 18px;
@@ -146,14 +136,14 @@ a:hover {
   position: absolute;
   width: 100%;
   height: 1px;
-  background-color: #bfc6c4;
+  background-color: var(--border-color);
   top: 50%;
   left: 0;
 }
 
 .line span {
   font-weight: 500;
-  color: #bfc6c4;
+  color: var(--border-color);
   position: relative;
   z-index: 1;
   padding: 4px 5px;
@@ -174,9 +164,9 @@ a:hover {
   padding: 3px 12px;
   gap: 12px;
   border-radius: 11px;
-  border: 2px solid #bdc6c4;
-  background-color: white;
-  color: #1b211a;
+  border: 2px solid var(--border-color);
+  background-color: var(--white);
+  color: var(--text-dark);
   font-size: 16px;
   font-weight: 800;
   margin-bottom: 12px;
@@ -184,14 +174,14 @@ a:hover {
 }
 
 .social_button:hover {
-  background-color: #bdc6c4;
-  box-shadow: 0px 1px 4px 3px #525c7f26;
+  background-color: var(--border-color);
+  box-shadow: 0px 1px 4px 3px var(--shadow-primary);
   color: white;
 }
 
 .social_button svg {
   width: 30px;
-  color: #bdc6c4;
+  color: var(--border-color);
 }
 
 .social_button:hover svg {
