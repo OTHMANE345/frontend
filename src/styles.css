@@ -1,18 +1,37 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
 
 * {
-    padding: 0;
-    margin: 0;
-    box-sizing: border-box;
-font-family: "Lato", sans-serif;}
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  font-family: "Lato", sans-serif;
+}
 
-:root {
+/* :root {
   --primary-color: #6367ff;
   --secondary-color: #8494ff;
   --background-start: #3174c2;
   --background-end: #9514af;
   --button-gradient-start: hsl(223, 53%, 58%);
   --button-gradient-end: #525c7f;
+  --text-dark: black;
+  --text-gray: gray;
+  --white: white;
+  --border-light: #808080c5;
+  --shadow-primary: #80808063;
+  --input-focus: #3555e7c4;
+  --input-focus-shadow: #00000012;
+  --link-primary: #2481d3c7;
+  --border-color: #bfc6c4;
+} */
+
+:root {
+  --primary-color: #42e285;
+  --secondary-color: #52f3a8;
+  --background-start: #54fcc4;
+  --background-end: #03c263;
+  --button-gradient-start: hsl(143, 42%, 56%);
+  --button-gradient-end: #03a863;
   --text-dark: black;
   --text-gray: gray;
   --white: white;
