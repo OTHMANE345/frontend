@@ -1,0 +1,78 @@
+.container {
+    background: #f8facf;
+    padding: 40px 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.table-container {
+    background-color: white;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: linear-gradient(135deg, var(--background-start) 0%, var(--background-end) 100%);
+}
+
+th {
+    text-transform: uppercase;
+    padding: 20px 26px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: white;
+    text-align: left;
+}
+
+tbody tr {
+    border-bottom: 1px solid #f1f5F9;
+    transition: all 0.3s ease;
+}
+
+tbody tr:hover {
+    background-color: #f8facf;
+}
+
+tbody tr:last-child {
+    border-bottom: none;
+}
+
+td {
+    padding: 22px 26px;
+    color: #475569;
+    font-size: 14px;
+}
+
+td:first-child {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-active {
+    background-color: rgba(0, 255, 128, 0.342);
+    color: rgb(62, 194, 128);
+}
+
+.status-pending {
+    background-color: rgba(255, 251, 0, 0.253);
+    color: rgba(42, 139, 230, 0.308);
+}
+
+.status-completed {
+    background-color: aqua;
+    color: rgba(70, 241, 241, 0.966);
+}
