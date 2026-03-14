@@ -1,5 +1,5 @@
 .container {
-    background: #f8facf;
+    background: #f8fafc;
     padding: 40px 20px;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
@@ -36,7 +36,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-    background-color: #f8facf;
+    background-color: #f8fafc;
 }
 
 tbody tr:last-child {
@@ -64,15 +64,15 @@ td:first-child {
 
 .status-active {
     background-color: rgba(0, 255, 128, 0.342);
-    color: rgb(62, 194, 128);
+    color: #5bb74c;
 }
 
 .status-pending {
-    background-color: rgba(255, 251, 0, 0.253);
-    color: rgba(42, 139, 230, 0.308);
+        background-color: rgb(255 251 0 / 43%);
+    color: rgb(219 118 44);
 }
 
 .status-completed {
     background-color: aqua;
-    color: rgba(70, 241, 241, 0.966);
+    color: rgb(5 83 83 / 97%);
 }
