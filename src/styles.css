@@ -7,10 +7,12 @@
   font-family: "Lato", sans-serif;
 }
 
-/* :root {
+:root {
   --primary-color: #6367ff;
   --secondary-color: #8494ff;
   --background-start: #3174c2;
+  --background-sidebar-end: #af20cc;
+  --background-sidebar-start: #3175c24b;
   --background-end: #9514af;
   --button-gradient-start: hsl(223, 53%, 58%);
   --button-gradient-end: #525c7f;
@@ -23,9 +25,9 @@
   --input-focus-shadow: #00000012;
   --link-primary: #2481d3c7;
   --border-color: #bfc6c4;
-} */
+}
 
-:root {
+/* :root {
   --primary-color: #42e285;
   --secondary-color: #52f3a8;
   --background-start: #54fcc4;
@@ -42,4 +44,4 @@
   --input-focus-shadow: #00000012;
   --link-primary: #2481d3c7;
   --border-color: #bfc6c4;
-}
+} */
