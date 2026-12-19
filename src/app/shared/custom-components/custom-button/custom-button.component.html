@@ -1,0 +1,14 @@
+<button
+  [type]="type"
+  class="btn"
+  [ngClass]="['btn-' + variant, 'btn-' + size, fullWidth ? 'btn-block' : '']"
+  [disabled]="disabled || loading"
+  [attr.aria-busy]="loading"
+  (click)="onClick($event)">
+  @if (loading) {
+    <span class="spinner" aria-hidden="true"></span>
+    <span>{{ loadingLabel }}</span>
+  } @else {
+    {{ label }}<ng-content></ng-content>
+  }
+</button>
