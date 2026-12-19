@@ -2,8 +2,13 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
-  // Page d'accueil = la bibliothèque (authGuard redirige vers /login si besoin)
-  { path: '', redirectTo: 'cookbooks', pathMatch: 'full' },
+  // Page d'accueil publique
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Heirloom Kitchen - Moroccan recipes, step by step',
+    loadComponent: () => import('./features/landing/landing.component').then((m) => m.LandingComponent)
+  },
 
   // Pages d'authentification (login, register, verify-otp) — lazy loading
   { path: '', loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES) },
@@ -53,5 +58,5 @@ export const routes: Routes = [
     loadChildren: () => import('./features/reader/reader.routes').then((m) => m.COOKING_ROUTES)
   },
 
-  { path: '**', redirectTo: 'cookbooks' }
+  { path: '**', redirectTo: '' }
 ];

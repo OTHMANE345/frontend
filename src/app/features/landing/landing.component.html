@@ -1,0 +1,177 @@
+<div class="landing">
+  <!-- ===== Navigation ===== -->
+  <header class="nav">
+    <a routerLink="/" class="brand"><span class="logo" aria-hidden="true">✦</span> Heirloom Kitchen</a>
+    <nav class="links" aria-label="Main">
+      <a href="#recipes">Recipes</a>
+      <a href="#features">Features</a>
+      <a href="#chefs">For chefs</a>
+    </nav>
+    <div class="nav-actions">
+      @if (isLoggedIn) {
+        <a routerLink="/explore" class="btn btn-dark">Open my kitchen <app-icon name="chevron-right" [strokeWidth]="2" /></a>
+      } @else {
+        <a routerLink="/login" class="nav-login">Log in</a>
+        <a routerLink="/register" class="btn btn-dark">Join free</a>
+      }
+    </div>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="pill"><span class="dot"></span> Moroccan heirloom recipes · written in Darija</p>
+      <h1>From <em>jdda's</em> kitchen<br />to your screen.</h1>
+      <p class="lead">
+        Chefs publish their family recipes as beautiful digital cookbooks. You cook them step by step —
+        with timers, checklists and a smart shopping list that knows what's already in your pantry.
+      </p>
+      <div class="hero-cta">
+        <a [routerLink]="isLoggedIn ? '/explore' : '/register'" class="btn btn-primary btn-lg">Start cooking — it's free</a>
+        <a routerLink="/cookbooks/new" class="btn btn-ghost btn-lg"><app-icon name="upload" /> Publish a cookbook</a>
+      </div>
+      <div class="proof">
+        <div class="avatars" aria-hidden="true"><span>S</span><span>O</span><span>F</span><span>Y</span></div>
+        <p><strong>★ 4.8</strong> average rating from home cooks</p>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="photo">
+        <img src="assets/images/home/moroccan-table.jpg" alt="A Moroccan table with msemmen, olives, eggs and mint tea" />
+      </div>
+      <div class="float float-timer" aria-hidden="true">
+        <span class="ring"></span>
+        <div><small>Cooking mode · step 5/7</small><strong>44:12</strong></div>
+      </div>
+      <div class="float float-match" aria-hidden="true">
+        <small>Kitchen intelligence</small>
+        <strong>92% match</strong>
+        <span>Tajine Djaj b L7amd Marked</span>
+      </div>
+      <div class="float float-review" aria-hidden="true">
+        <span class="stars">★★★★★</span>
+        <p>“Bastila kif dyal jdda!”</p>
+        <small>— Salma, home cook</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Chiffres ===== -->
+  <section class="strip" appReveal>
+    <div><strong>Darija</strong><span>recipes written the way we talk</span></div>
+    <div><strong>Step by step</strong><span>cooking mode with live timers</span></div>
+    <div><strong>Smart list</strong><span>shop only what you're missing</span></div>
+    <div><strong>Social DRM</strong><span>PDFs personalized for each reader</span></div>
+  </section>
+
+  <!-- ===== Recettes à la une ===== -->
+  <section id="recipes" class="section" appReveal>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Fresh from our chefs</p>
+        <h2>Cook something heirloom tonight</h2>
+      </div>
+      <a routerLink="/explore" class="see-all">See all recipes →</a>
+    </div>
+
+    <div class="featured">
+      @if (featured(); as books) {
+        @for (book of books; track book.id) {
+          <a class="recipe" [routerLink]="['/books', book.id]">
+            <div class="recipe-img">
+              @if (coverUrl(book)) { <img [appSecureSrc]="coverUrl(book)" [alt]="book.title" /> }
+              @if (book.ratingCount) { <span class="badge">★ {{ book.ratingAverage }}</span> }
+            </div>
+            <h3>{{ book.title }}</h3>
+            <p>By {{ book.author }} · {{ book.stepCount }} steps</p>
+          </a>
+        } @empty {
+          <p class="muted">The first recipes are being written… come back soon!</p>
+        }
+      } @else {
+        @for (i of [1, 2, 3, 4]; track i) { <div class="recipe sk"><div class="recipe-img"></div></div> }
+      }
+    </div>
+  </section>
+
+  <!-- ===== Fonctionnalités ===== -->
+  <section id="features" class="section">
+    <div class="feature" appReveal>
+      <div class="feature-text">
+        <p class="eyebrow">Cooking mode</p>
+        <h2>Hands full of flour? Just follow the step.</h2>
+        <p>Big, readable instructions in a dark kitchen-friendly screen. Tick your ingredients, start the timer,
+          and keep going — timers keep running in the background and your screen stays awake.</p>
+        <ul class="ticks">
+          <li><app-icon name="check" [strokeWidth]="2.5" /> Parallel timers with sound alerts</li>
+          <li><app-icon name="check" [strokeWidth]="2.5" /> Progress saved — resume anytime</li>
+          <li><app-icon name="check" [strokeWidth]="2.5" /> Rate & review when you're done</li>
+        </ul>
+      </div>
+      <div class="mock mock-dark" aria-hidden="true">
+        <p class="mock-eyebrow">● Current step · 5 of 7</p>
+        <p class="mock-step">Ghtti tajine w khllih 3la l3afya hadya. Ma t7llch lghtta bzzaf.</p>
+        <div class="mock-timer"><span class="mock-ring"></span><div><small>Cooking timer</small><strong>44:12</strong></div></div>
+      </div>
+    </div>
+
+    <div class="feature reverse" appReveal>
+      <div class="feature-text">
+        <p class="eyebrow">Kitchen intelligence</p>
+        <h2>Tell us what's in your pantry. We'll do the rest.</h2>
+        <p>Type <em>djaj</em>, <em>poulet</em> or <em>chicken</em> — we understand Darija, French and English, even with typos.
+          See which recipes you can cook right now and get a shopping list sorted by aisle.</p>
+        <a [routerLink]="isLoggedIn ? '/kitchen' : '/register'" class="btn btn-primary">Try Kitchen Intelligence</a>
+      </div>
+      <div class="mock mock-light" aria-hidden="true">
+        <p class="mock-title">What's in your pantry?</p>
+        <div class="mock-chips"><span>djaj</span><span>bsla</span><span>thoum</span><span>zit l3oud</span><span>l7amd</span></div>
+        <div class="mock-row"><span>Tajine Djaj b L7amd</span><b>92%</b></div>
+        <div class="mock-bar"><span style="width: 92%"></span></div>
+        <div class="mock-row"><span>Chlada Mghribiya</span><b>60%</b></div>
+        <div class="mock-bar"><span style="width: 60%"></span></div>
+      </div>
+    </div>
+
+    <div id="chefs" class="feature" appReveal>
+      <div class="feature-text">
+        <p class="eyebrow">Publisher studio · for chefs</p>
+        <h2>Turn your family recipes into a cookbook.</h2>
+        <p>Upload your PDF and cover, write each step with its ingredients, timer and photo, then publish.
+          Enable Social DRM and every downloaded copy carries the reader's name.</p>
+        <a routerLink="/cookbooks/new" class="btn btn-ghost">Open the studio <app-icon name="chevron-right" [strokeWidth]="2" /></a>
+      </div>
+      <div class="mock mock-studio" aria-hidden="true">
+        <div class="mock-steps"><span class="on">1</span><span class="on">2</span><span>3</span></div>
+        <p class="mock-title">Publish New Heirloom</p>
+        <div class="mock-field"></div><div class="mock-field short"></div>
+        <div class="mock-drop"><app-icon name="document" /> bastila.pdf · 312 KB</div>
+        <div class="mock-cta">Save & Continue</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Comment ça marche ===== -->
+  <section class="section how" appReveal>
+    <p class="eyebrow center">How it works</p>
+    <h2 class="center">Three steps to a plate full of memories</h2>
+    <ol>
+      <li><span>01</span><h3>Discover</h3><p>Browse heirloom cookbooks written by Moroccan chefs, in Darija.</p></li>
+      <li><span>02</span><h3>Cook</h3><p>Follow each step with checklists and timers — or download the PDF.</p></li>
+      <li><span>03</span><h3>Share</h3><p>Rate the recipe and tell other cooks how it turned out.</p></li>
+    </ol>
+  </section>
+
+  <!-- ===== Appel à l'action ===== -->
+  <section class="cta" appReveal>
+    <h2>B saha w ra7a — your kitchen is waiting.</h2>
+    <p>Free for home cooks. Free for chefs to publish.</p>
+    <a [routerLink]="isLoggedIn ? '/explore' : '/register'" class="btn btn-light btn-lg">Get started</a>
+  </section>
+
+  <footer class="footer">
+    <span>✦ Heirloom Kitchen</span>
+    <span>© {{ year }} · Built with Angular & Spring Boot</span>
+  </footer>
+</div>

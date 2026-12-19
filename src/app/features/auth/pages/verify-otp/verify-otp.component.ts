@@ -76,7 +76,7 @@ export class VerifyOtpComponent implements OnInit {
       .verifyOtp({ email: this.email, otpCode: this.otpForm.controls.otpCode.value })
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
-        next: () => this.router.navigate(['/']),
+        next: () => this.router.navigate(['/explore']),
         error: (err: HttpErrorResponse) => {
           this.errorMessage = err.error?.message || 'Invalid or expired code.';
         }

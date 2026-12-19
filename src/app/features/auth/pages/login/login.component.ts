@@ -29,7 +29,7 @@ export class LoginComponent {
   private router = inject(Router);
 
   /** Rempli automatiquement depuis l'URL (?returnUrl=...) grâce à withComponentInputBinding(). */
-  @Input() returnUrl = '/';
+  @Input() returnUrl = '/explore';
 
   isLoading = false;
   errorMessage: string | null = null;
@@ -71,7 +71,7 @@ export class LoginComponent {
       .login({ email, password }, rememberMe)
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
-        next: () => this.router.navigateByUrl(this.returnUrl || '/'),
+        next: () => this.router.navigateByUrl(this.returnUrl || '/explore'),
         error: (err: HttpErrorResponse) => {
           // Compte non activé -> on renvoie vers la saisie du code OTP
           if (err.status === 403) {

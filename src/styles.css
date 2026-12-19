@@ -87,3 +87,7 @@ textarea {
   --link-primary: #2481d3c7;
   --border-color: #bfc6c4;
 } */
+
+/* Apparition au défilement (directive appReveal) */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.revealed { opacity: 1; transform: none; }
