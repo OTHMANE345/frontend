@@ -1,0 +1,55 @@
+/* Thème sombre "Kitchen Mode" partagé par le Cooking Mode et l'écran de fin. */
+:host {
+  --ck-bg: #14110f;
+  --ck-surface: #1f1a17;
+  --ck-surface-2: #2a2420;
+  --ck-border: #3a312b;
+  --ck-text: #f6efe7;
+  --ck-muted: #a99d92;
+  --ck-accent: #ff6a3d;
+  --ck-accent-hover: #ff8460;
+  --ck-success: #6fcf8b;
+  display: block;
+}
+
+.cooking {
+  display: flex; flex-direction: column; min-height: 100vh;
+  font-family: var(--hk-font-sans); color: var(--ck-text); background: var(--ck-bg);
+}
+
+/* ---------- Barre supérieure ---------- */
+.topbar { display: flex; align-items: center; gap: 1rem; padding: 0.9rem clamp(1rem, 3vw, 2rem); }
+.exit { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ck-muted); text-decoration: none; }
+.exit:hover { color: var(--ck-text); }
+.book-title { flex: 1; overflow: hidden; text-align: center; white-space: nowrap; text-overflow: ellipsis; font-family: var(--hk-font-serif); font-weight: 700; }
+.counter { padding: 0.35rem 0.8rem; font-size: 0.72rem; font-weight: 700; color: var(--ck-accent); background: rgba(255, 106, 61, 0.12); border-radius: 999px; white-space: nowrap; }
+
+.progress { height: 3px; background: var(--ck-surface-2); }
+.progress span { display: block; height: 100%; background: var(--ck-accent); transition: width 0.3s; }
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  padding: 0.75rem 1.2rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--ck-text); background: var(--ck-surface-2); border: 1px solid var(--ck-border);
+  border-radius: 999px; text-decoration: none; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+}
+.btn:hover { border-color: var(--ck-muted); }
+.btn:focus-visible { outline: 2px solid var(--ck-accent); outline-offset: 2px; }
+.btn-primary { color: #1a0f0a; background: var(--ck-accent); border-color: var(--ck-accent); }
+.btn-primary:hover { background: var(--ck-accent-hover); border-color: var(--ck-accent-hover); }
+.btn-ghost { background: transparent; }
+.btn-large { padding: 1rem 1.8rem; font-size: 0.9rem; }
+.btn-small { padding: 0.45rem 0.9rem; font-size: 0.72rem; }
+
+/* ---------- États ---------- */
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; padding: 2rem; text-align: center; color: var(--ck-muted); }
+.center-title { font-family: var(--hk-font-serif); font-size: 1.6rem; color: var(--ck-text); }
+.big-icon { font-size: 2.5rem; color: var(--ck-accent); }
+.spinner { width: 2rem; height: 2rem; border: 3px solid var(--ck-border); border-top-color: var(--ck-accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.placeholder { display: grid; place-items: center; height: 100%; font-family: var(--hk-font-serif); font-size: 6rem; color: var(--ck-border); }
+
+@media (max-width: 560px) { .exit span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .progress span { transition: none; } }

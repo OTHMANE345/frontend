@@ -24,8 +24,21 @@ export const routes: Routes = [
       import('./features/cookbook/components/studio-shell/studio-shell.component').then((m) => m.StudioShellComponent),
     children: [
       // Chef : création, étapes, liste et détail de SES cookbooks
-      { path: 'cookbooks', loadChildren: () => import('./features/cookbook/cookbook.routes').then((m) => m.COOKBOOK_ROUTES) }
+      { path: 'cookbooks', loadChildren: () => import('./features/cookbook/cookbook.routes').then((m) => m.COOKBOOK_ROUTES) },
+      // Lecteur : catalogue des cookbooks publiés
+      {
+        path: 'explore',
+        title: 'Explore Recipes - Heirloom Kitchen',
+        loadComponent: () => import('./features/reader/pages/explore/explore.component').then((m) => m.ExploreComponent)
+      }
     ]
+  },
+
+  // Lecteur : Cooking Mode plein écran
+  {
+    path: 'cook',
+    canActivate: [authGuard],
+    loadChildren: () => import('./features/reader/reader.routes').then((m) => m.COOKING_ROUTES)
   },
 
   { path: '**', redirectTo: 'cookbooks' }

@@ -1,0 +1,61 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Explore Recipes</h1>
+      <p class="page-subtitle">Heirloom cookbooks shared by our chefs. Pick one and start cooking, step by step.</p>
+    </div>
+  </header>
+
+  <div class="toolbar" role="search">
+    <label class="search">
+      <app-icon name="search" />
+      <span class="sr-only">Search cookbooks</span>
+      <input type="search" [formControl]="searchControl" placeholder="Search by title or author…" />
+    </label>
+    <label class="sr-only" for="explore-cuisine">Cuisine</label>
+    <select id="explore-cuisine" class="control select" (change)="onCuisineChange($event)">
+      <option value="" [selected]="!cuisine()">All cuisines</option>
+      @for (c of cuisines; track c.value) {
+        <option [value]="c.value" [selected]="c.value === cuisine()">{{ c.label }}</option>
+      }
+    </select>
+  </div>
+
+  @if (error()) {
+    <div class="state card" role="alert">
+      <app-icon name="alert" />
+      <h2>Something went wrong</h2>
+      <p>{{ error() }}</p>
+    </div>
+  } @else if (loading()) {
+    <div class="grid" aria-busy="true" aria-label="Loading cookbooks">
+      @for (s of skeletons; track s) {
+        <div class="skeleton"><span class="sk-cover"></span><span class="sk-line"></span><span class="sk-line short"></span></div>
+      }
+    </div>
+  } @else if (books().length) {
+    <p class="count">{{ total() }} {{ total() === 1 ? 'cookbook' : 'cookbooks' }}</p>
+    <div class="grid">
+      @for (book of books(); track book.id) {
+        <app-cookbook-card [book]="book" [link]="['/cook', book.id]" [coverUrl]="coverUrl(book)" [showStatus]="false" />
+      }
+    </div>
+    @if (hasMore()) {
+      <button type="button" class="load-more" [disabled]="loadingMore()" (click)="loadMore()">
+        {{ loadingMore() ? 'Loading…' : 'Load more' }}
+      </button>
+    }
+  } @else {
+    <div class="state card">
+      <app-icon name="book" />
+      @if (hasFilters()) {
+        <h2>No cookbook matches your search</h2>
+        <p>Try another keyword or cuisine.</p>
+        <button type="button" class="load-more" (click)="clearFilters()">Clear filters</button>
+      } @else {
+        <h2>No cookbook published yet</h2>
+        <p>Come back soon — our chefs are preparing their first heirlooms.</p>
+      }
+    </div>
+  }
+</div>

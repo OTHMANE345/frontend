@@ -1,0 +1,126 @@
+<div class="cooking">
+  <header class="topbar">
+    <span class="brand">Kitchen Mode</span>
+    <span class="book-title"></span>
+    <a routerLink="/explore" class="exit"><span>Close</span> <app-icon name="x" /></a>
+  </header>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="center" aria-busy="true"><span class="spinner" aria-hidden="true"></span></div>
+    }
+    @case ('error') {
+      <div class="center" role="alert">
+        <app-icon name="alert" class="big-icon" />
+        <h1 class="center-title">Something went wrong</h1>
+        <p>{{ loadError() }}</p>
+        <a routerLink="/explore" class="btn btn-ghost">Back to Explore</a>
+      </div>
+    }
+    @case ('ready') {
+      @if (book(); as book) {
+        <div class="done">
+          <!-- ===== Félicitations ===== -->
+          <section class="hero">
+            <span class="hero-icon" aria-hidden="true">🍽️</span>
+            <h1 class="hero-title">Chef's Kiss! Your {{ book.title }} is ready.</h1>
+            <p class="hero-sub">Every plate tells a story. Take a moment to appreciate your work before the first bite.</p>
+            <div class="hero-stats">
+              <span><app-icon name="check" [strokeWidth]="2.5" /> {{ book.steps.length }} steps completed</span>
+              @if (totalMinutes()) { <span><app-icon name="clock" /> {{ totalMinutes() | duration }} of active time</span> }
+            </div>
+          </section>
+
+          <div class="grid">
+            <!-- ===== Carte recette ===== -->
+            <section class="recipe-card">
+              <div class="recipe-cover">
+                @if (coverUrl()) {
+                  <img [appSecureSrc]="coverUrl()" [alt]="'Cover of ' + book.title" />
+                } @else {
+                  <span class="placeholder" aria-hidden="true">{{ book.title.charAt(0) }}</span>
+                }
+              </div>
+              <div class="recipe-info">
+                <h2>{{ book.title }}</h2>
+                <p>By {{ book.author }}</p>
+                @if (book.ratingCount) {
+                  <p class="avg">
+                    <app-star-rating [value]="book.ratingAverage" [readonly]="true" />
+                    {{ book.ratingAverage }} ({{ book.ratingCount }})
+                  </p>
+                }
+              </div>
+            </section>
+
+            <!-- ===== Avis ===== -->
+            <section class="review-card" aria-labelledby="review-title">
+              @if (book.mine) {
+                <h2 id="review-title" class="card-heading">This is your cookbook</h2>
+                <p class="muted">Reviews come from the readers who cook your recipes. Share the link to Explore and let them taste your heirloom!</p>
+              } @else if (!editing() && myReview()) {
+                @if (myReview(); as review) {
+                <h2 id="review-title" class="card-heading">Your review</h2>
+                <div class="my-review">
+                  <app-star-rating [value]="review.rating" [readonly]="true" />
+                  @if (review.comment) { <p>“{{ review.comment }}”</p> }
+                  <span class="muted">{{ (review.updatedAt ?? review.createdAt) | date: 'mediumDate' }}</span>
+                </div>
+                <button type="button" class="btn btn-ghost" (click)="edit()"><app-icon name="pencil" /> Edit my review</button>
+                }
+              } @else {
+                <h2 id="review-title" class="card-heading">How did it turn out?</h2>
+                <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+                  <div class="rating-row">
+                    <app-star-rating formControlName="rating" label="Your rating" />
+                    <span class="rating-label" aria-live="polite">{{ ratingLabel() }}</span>
+                  </div>
+
+                  <label class="field-label" for="comment">Review notes <span class="muted">(optional)</span></label>
+                  <textarea id="comment" formControlName="comment" rows="4" maxlength="1000"
+                            placeholder="The crust was golden and the sauce perfectly balanced. Next time I'll add a pinch more salt…"></textarea>
+                  <span class="counter">{{ form.controls.comment.value.length }} / 1000</span>
+
+                  @if (submitError()) { <p class="error" role="alert">{{ submitError() }}</p> }
+
+                  <div class="form-actions">
+                    @if (myReview()) {
+                      <button type="button" class="btn btn-ghost" (click)="cancelEdit()">Cancel</button>
+                    }
+                    <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+                      {{ submitting() ? 'Sending…' : (myReview() ? 'Update review' : 'Submit review') }}
+                    </button>
+                  </div>
+                </form>
+              }
+            </section>
+          </div>
+
+          <!-- ===== Derniers avis ===== -->
+          @if (reviews().length) {
+            <section class="reviews" aria-labelledby="reviews-title">
+              <h2 id="reviews-title" class="card-heading">What other cooks say</h2>
+              <ul>
+                @for (review of reviews(); track review.id) {
+                  <li>
+                    <div class="review-head">
+                      <strong>{{ review.reviewerName }}</strong>
+                      <app-star-rating [value]="review.rating" [readonly]="true" />
+                    </div>
+                    @if (review.comment) { <p>{{ review.comment }}</p> }
+                    <span class="muted">{{ review.createdAt | date: 'mediumDate' }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          <div class="end-actions">
+            <button type="button" class="btn btn-ghost" (click)="cookAgain()">Cook it again</button>
+            <a routerLink="/explore" class="btn btn-primary">Explore more recipes</a>
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

@@ -1,0 +1,203 @@
+<div class="cooking">
+  <!-- ===== Barre supérieure ===== -->
+  <header class="topbar">
+    <a [routerLink]="exitLink()" class="exit"><app-icon name="arrow-left" /> <span>Exit cooking mode</span></a>
+    @if (book(); as book) {
+      <p class="book-title">{{ book.title }}</p>
+      <span class="counter">
+        @if (!isIntro()) { Step {{ index() + 1 }} / {{ steps().length }} } @else { {{ steps().length }} steps }
+      </span>
+    }
+  </header>
+  <div class="progress" role="progressbar" aria-label="Recipe progress"
+       [attr.aria-valuenow]="percent()" aria-valuemin="0" aria-valuemax="100">
+    <span [style.width.%]="percent()"></span>
+  </div>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="center" aria-busy="true"><span class="spinner" aria-hidden="true"></span><p>Preheating…</p></div>
+    }
+
+    @case ('error') {
+      <div class="center" role="alert">
+        <app-icon name="alert" class="big-icon" />
+        <h1 class="center-title">We couldn't open this recipe</h1>
+        <p>{{ loadError() }}</p>
+        <a routerLink="/explore" class="btn btn-ghost">Back to Explore</a>
+      </div>
+    }
+
+    @case ('ready') {
+      @if (book(); as book) {
+        @if (!steps().length) {
+          <div class="center">
+            <app-icon name="book" class="big-icon" />
+            <h1 class="center-title">This recipe has no steps yet</h1>
+            <a [routerLink]="exitLink()" class="btn btn-ghost">Go back</a>
+          </div>
+        } @else if (isIntro()) {
+          <!-- ===== Présentation ===== -->
+          <section class="intro">
+            <div class="intro-cover">
+              @if (coverUrl()) {
+                <img [appSecureSrc]="coverUrl()" [alt]="'Cover of ' + book.title" />
+              } @else {
+                <span class="placeholder" aria-hidden="true">{{ book.title.charAt(0) }}</span>
+              }
+            </div>
+
+            <div class="intro-info">
+              <p class="eyebrow">{{ cuisineLabel() }} · {{ difficultyLabel() }}</p>
+              <h1 class="intro-title" #stepHeading tabindex="-1">{{ book.title }}</h1>
+              <p class="by">By {{ book.author }}</p>
+
+              @if (book.ratingCount) {
+                <p class="rating">
+                  <app-star-rating [value]="book.ratingAverage" [readonly]="true" />
+                  <span>{{ book.ratingAverage }} · {{ book.ratingCount }} {{ book.ratingCount === 1 ? 'review' : 'reviews' }}</span>
+                </p>
+              }
+
+              @if (book.description) { <p class="description">{{ book.description }}</p> }
+
+              <dl class="facts">
+                <div><dt>Steps</dt><dd>{{ steps().length }}</dd></div>
+                @if (totalMinutes()) { <div><dt>Active time</dt><dd>{{ totalMinutes() | duration }}</dd></div> }
+                <div><dt>Ingredients</dt><dd>{{ allIngredients().length }}</dd></div>
+              </dl>
+
+              @if (allIngredients().length) {
+                <div class="panel">
+                  <h2 class="panel-title">Mise en place</h2>
+                  <ul class="ingredient-list">
+                    @for (ingredient of allIngredients(); track ingredient) { <li>{{ ingredient }}</li> }
+                  </ul>
+                </div>
+              }
+
+              <div class="intro-actions">
+                <button type="button" class="btn btn-primary" (click)="start()">
+                  {{ hasProgress() ? 'Resume at step ' + (progress().currentIndex + 1 || 1) : 'Start cooking' }}
+                  <app-icon name="chevron-right" [strokeWidth]="2" />
+                </button>
+                @if (hasProgress()) {
+                  <button type="button" class="btn btn-ghost" (click)="restart()">Start over</button>
+                }
+              </div>
+              <p class="hint">Tip: use ← and → to move between steps. Your progress is saved automatically.</p>
+            </div>
+          </section>
+        } @else {
+        @if (step(); as step) {
+          <!-- ===== Étape courante ===== -->
+          <div class="stage">
+            <main class="step-main">
+              <h1 class="eyebrow" #stepHeading tabindex="-1">
+                <span class="dot" aria-hidden="true"></span>
+                Current step · {{ index() + 1 }} of {{ steps().length }}
+                @if (completed().has(step.id)) { <span class="done-badge"><app-icon name="check" [strokeWidth]="2.5" /> Done</span> }
+              </h1>
+              <p class="instruction">{{ step.instruction }}</p>
+
+              @if (step.hasImage && !imageFailed()) {
+                <img class="step-image" [appSecureSrc]="stepImageUrl(step.id)" [alt]="'Illustration of step ' + (index() + 1)"
+                     (loadFailed)="imageFailed.set(true)" />
+              }
+
+              @if (timer(); as t) {
+                <section class="timer" [class.running]="t.status === 'running'" [class.finished]="t.status === 'done'" aria-label="Step timer">
+                  <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="54" class="ring-bg" />
+                    <circle cx="60" cy="60" r="54" class="ring-fg"
+                            [attr.stroke-dasharray]="ringLength" [attr.stroke-dashoffset]="ringOffset(t)" />
+                  </svg>
+                  <div class="timer-body">
+                    <span class="timer-label">{{ t.status === 'done' ? "Time's up!" : 'Cooking timer' }}</span>
+                    <span class="timer-value" role="timer" aria-live="off">{{ format(timers.remaining(t)) }}</span>
+                    <div class="timer-actions">
+                      @switch (t.status) {
+                        @case ('running') { <button type="button" class="btn btn-small" (click)="timers.pause(t.id)">Pause</button> }
+                        @case ('done') { <button type="button" class="btn btn-small" (click)="timers.reset(t.id)">Reset</button> }
+                        @default { <button type="button" class="btn btn-small btn-primary" (click)="timers.start(t.id)">{{ t.status === 'paused' ? 'Resume' : 'Start' }}</button> }
+                      }
+                      <button type="button" class="btn btn-small btn-ghost" aria-label="Add one minute" (click)="timers.adjust(t.id, 60000)">+1 min</button>
+                      @if (t.status === 'paused') {
+                        <button type="button" class="btn btn-small btn-ghost" (click)="timers.reset(t.id)">Reset</button>
+                      }
+                    </div>
+                  </div>
+                </section>
+              }
+            </main>
+
+            <aside class="side">
+              @if (step.ingredients.length) {
+                <section class="panel">
+                  <h2 class="panel-title">Checklist <span>{{ checked().size }} / {{ step.ingredients.length }} prepared</span></h2>
+                  <ul class="checklist">
+                    @for (ingredient of step.ingredients; track ingredient) {
+                      <li>
+                        <label [class.checked]="checked().has(ingredient)">
+                          <input type="checkbox" [checked]="checked().has(ingredient)" (change)="toggleIngredient(ingredient)" />
+                          <span class="box" aria-hidden="true"><app-icon name="check" [strokeWidth]="3" /></span>
+                          {{ ingredient }}
+                        </label>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              @if (otherTimers().length) {
+                <section class="panel">
+                  <h2 class="panel-title">Other timers</h2>
+                  <ul class="mini-timers">
+                    @for (t of otherTimers(); track t.id) {
+                      <li [class.finished]="t.status === 'done'">
+                        <app-icon name="clock" />
+                        <span>{{ t.label }}</span>
+                        <strong>{{ t.status === 'done' ? 'Done!' : format(timers.remaining(t)) }}</strong>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              <nav class="panel" aria-label="All steps">
+                <h2 class="panel-title">Steps</h2>
+                <ol class="step-dots">
+                  @for (s of steps(); track s.id; let i = $index) {
+                    <li>
+                      <button type="button" [class.current]="i === index()" [class.completed]="completed().has(s.id)"
+                              [attr.aria-current]="i === index() ? 'step' : null"
+                              [attr.aria-label]="'Go to step ' + (i + 1) + (completed().has(s.id) ? ' (done)' : '')"
+                              (click)="goTo(i)">
+                        {{ i + 1 }}
+                      </button>
+                    </li>
+                  }
+                </ol>
+              </nav>
+            </aside>
+          </div>
+
+          <!-- ===== Contrôles ===== -->
+          <footer class="controls">
+            <button type="button" class="btn btn-ghost" (click)="goTo(index() - 1)">
+              <app-icon name="chevron-left" [strokeWidth]="2" /> {{ index() === 0 ? 'Overview' : 'Previous' }}
+            </button>
+            <button type="button" class="btn btn-primary btn-large" (click)="completeAndNext()">
+              @if (isLast()) {
+                <app-icon name="check" [strokeWidth]="2.5" /> Finish cooking
+              } @else {
+                Done, next step <app-icon name="chevron-right" [strokeWidth]="2" />
+              }
+            </button>
+          </footer>
+        }
+        }
+      }
+    }
+  }
+</div>
