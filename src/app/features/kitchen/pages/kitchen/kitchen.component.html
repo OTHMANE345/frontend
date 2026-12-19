@@ -1,0 +1,163 @@
+<div class="page kitchen">
+  <!-- ===== En-tête + garde-manger ===== -->
+  <section class="top no-print">
+    <div class="intro">
+      <p class="eyebrow">Smart shopping assistant</p>
+      <h1 class="page-title">Kitchen Intelligence</h1>
+      <p class="page-subtitle">Tell us what's in your kitchen — we'll find the recipes you can cook tonight and build the shopping list for the rest.</p>
+
+      <div class="pantry card">
+        <label class="pantry-title" for="pantry-input"><app-icon name="grid" /> What's in your pantry?</label>
+        <form class="pantry-form" (ngSubmit)="addPantry()">
+          <input id="pantry-input" class="control" name="pantry" autocomplete="off"
+                 placeholder="Add ingredient (e.g. djaj, matecha, zit l3oud…)"
+                 [ngModel]="pantryInput()" (ngModelChange)="pantryInput.set($event)" />
+          <button type="submit" class="add-btn" [disabled]="!pantryInput().trim()">Add</button>
+        </form>
+        <ul class="chips" aria-label="Your pantry">
+          @for (item of store.pantry(); track item) {
+            <li class="chip on">
+              {{ item }}
+              <button type="button" [attr.aria-label]="'Remove ' + item" (click)="store.removePantryItem(item)"><app-icon name="x" [strokeWidth]="2" /></button>
+            </li>
+          } @empty {
+            <li class="hint">Try a suggestion:</li>
+          }
+        </ul>
+        <div class="suggestions">
+          @for (s of suggestions; track s) {
+            @if (!store.pantry().includes(s)) {
+              <button type="button" class="chip" (click)="addPantry(s)">+ {{ s }}</button>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <aside class="tip">
+      <img src="assets/images/home/moroccan-table.jpg" alt="" />
+      <div class="tip-text">
+        <span>Pro tip</span>
+        <p>Darija, French or English all work: <em>thoum</em>, <em>ail</em> and <em>garlic</em> are the same thing here.</p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ===== Recommandations ===== -->
+  <section class="no-print" aria-labelledby="reco-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">From the library</p>
+        <h2 id="reco-title" class="section-title">Recommended recipes</h2>
+      </div>
+    </div>
+
+    @switch (index().status) {
+      @case ('loading') { <div class="reco-grid">@for (i of [1, 2, 3]; track i) { <div class="reco sk"></div> }</div> }
+      @case ('error') { <p class="field-error" role="alert">Unable to load recipes. Please refresh the page.</p> }
+      @case ('ready') {
+        <div class="reco-grid">
+          @for (rec of recommendations(); track rec.recipe.id) {
+            <article class="reco" [class.selected]="isSelected(rec.recipe.id)">
+              <a class="reco-cover" [routerLink]="['/books', rec.recipe.id]">
+                @if (coverUrl(rec.recipe)) {
+                  <img [appSecureSrc]="coverUrl(rec.recipe)" [alt]="rec.recipe.title" />
+                }
+                <span class="match" [class.high]="rec.match.percent >= 60">{{ rec.match.percent }}% match</span>
+              </a>
+              <div class="reco-body">
+                <h3><a [routerLink]="['/books', rec.recipe.id]">{{ rec.recipe.title }}</a></h3>
+                <p class="reco-desc">{{ rec.recipe.description }}</p>
+                <div class="meter" role="img" [attr.aria-label]="rec.match.have.length + ' of ' + (rec.match.have.length + rec.match.missing.length) + ' ingredients at home'">
+                  <span [style.width.%]="rec.match.percent"></span>
+                </div>
+                <p class="reco-meta">
+                  <span><app-icon name="clock" /> {{ rec.recipe.totalMinutes | duration }}</span>
+                  <span>{{ difficultyLabel(rec.recipe) }}</span>
+                  <span>{{ rec.match.have.length }}/{{ rec.match.have.length + rec.match.missing.length }} at home</span>
+                </p>
+                <button type="button" class="reco-btn" [attr.aria-pressed]="isSelected(rec.recipe.id)" (click)="toggleRecipe(rec)">
+                  @if (isSelected(rec.recipe.id)) { <app-icon name="check" [strokeWidth]="2.5" /> In my list } @else { <app-icon name="plus" [strokeWidth]="2" /> Add to shopping list }
+                </button>
+              </div>
+            </article>
+          } @empty {
+            <p class="muted">No published recipe yet.</p>
+          }
+        </div>
+      }
+    }
+  </section>
+
+  <!-- ===== Liste de courses ===== -->
+  <section class="shopping" aria-labelledby="list-title">
+    <div class="list card print-area">
+      <div class="list-head">
+        <div>
+          <h2 id="list-title" class="section-title">Smart Shopping List</h2>
+          <p class="muted">Optimized and merged for {{ store.selectedRecipeIds().length }} selected {{ store.selectedRecipeIds().length === 1 ? 'recipe' : 'recipes' }}.</p>
+        </div>
+        <div class="list-actions no-print">
+          <button type="button" class="ghost-btn" [disabled]="!groups().length" (click)="emailList()"><app-icon name="send" /> Email list</button>
+          <button type="button" class="ghost-btn" [disabled]="!groups().length" (click)="printList()"><app-icon name="download" /> Print PDF</button>
+        </div>
+      </div>
+
+      @for (group of groups(); track group.aisle) {
+        <h3 class="aisle">{{ aisleLabels[group.aisle] }}</h3>
+        <ul class="items">
+          @for (item of group.items; track item.key) {
+            <li [class.done]="boughtSet().has(item.key)">
+              <label>
+                <input type="checkbox" [checked]="boughtSet().has(item.key)" (change)="store.toggleBought(item.key)" />
+                <span class="box" aria-hidden="true"><app-icon name="check" [strokeWidth]="3" /></span>
+                <span class="label">{{ item.label }}</span>
+              </label>
+              @for (r of item.recipes; track r) { <span class="from">{{ r.split(' ')[0] }}</span> }
+              @if (item.customId) {
+                <button type="button" class="icon-btn danger no-print" [attr.aria-label]="'Remove ' + item.label" (click)="store.removeCustomItem(item.customId)"><app-icon name="trash" /></button>
+              }
+            </li>
+          }
+        </ul>
+      } @empty {
+        <div class="empty">
+          <app-icon name="grid" />
+          <p>Pick a recommended recipe and the missing ingredients will appear here, sorted by aisle.</p>
+        </div>
+      }
+    </div>
+
+    <div class="side no-print">
+      <div class="summary">
+        <h3>List summary</h3>
+        <dl>
+          <div><dt>Items to buy</dt><dd>{{ toBuyCount() }}</dd></div>
+          <div><dt>Already at home</dt><dd>{{ atHomeCount() }}</dd></div>
+        </dl>
+        @if (atHomeCount()) {
+          <p>You're saving <strong>{{ savingPercent() }}%</strong> on this trip by using your pantry staples.</p>
+        } @else {
+          <p>Add what you already have to your pantry to shorten the list.</p>
+        }
+        @if (groups().length) {
+          <button type="button" class="clear" (click)="store.clearList()">Clear list</button>
+        }
+      </div>
+
+      <form class="custom card" (ngSubmit)="addCustomItem()">
+        <h3>Add custom item</h3>
+        <label class="sr-only" for="custom-label">Item name</label>
+        <input id="custom-label" class="control" name="customLabel" placeholder="Item name…" maxlength="60"
+               [ngModel]="customLabel()" (ngModelChange)="customLabel.set($event)" />
+        <div class="custom-row">
+          <label class="sr-only" for="custom-aisle">Aisle</label>
+          <select id="custom-aisle" class="control" name="customAisle" [ngModel]="customAisle()" (ngModelChange)="customAisle.set($event)">
+            @for (a of aisles; track a) { <option [value]="a">{{ aisleLabels[a] }}</option> }
+          </select>
+          <button type="submit" class="add-btn" [disabled]="!customLabel().trim()">Add</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>

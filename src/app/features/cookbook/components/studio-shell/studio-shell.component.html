@@ -2,9 +2,9 @@
   <a class="skip-link" href="#studio-main">Skip to content</a>
 
   <aside class="sidebar">
-    <a routerLink="/cookbooks" class="brand">
-      <span class="brand-name">Publisher Studio</span>
-      <span class="brand-sub">Heirloom Kitchen</span>
+    <a routerLink="/" class="brand">
+      <span class="brand-name">Heirloom Kitchen</span>
+      <span class="brand-sub">Read · Cook · Publish</span>
     </a>
 
     <nav class="nav" aria-label="Main">
@@ -12,9 +12,12 @@
       <a routerLink="/explore" routerLinkActive="active">
         <app-icon name="search" /> <span>Explore</span>
       </a>
+      <a routerLink="/kitchen" routerLinkActive="active">
+        <app-icon name="grid" /> <span>Kitchen Intelligence</span>
+      </a>
       <span class="nav-section">Publisher studio</span>
       <a routerLink="/cookbooks" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-        <app-icon name="grid" /> <span>My Cookbooks</span>
+        <app-icon name="book" /> <span>My Cookbooks</span>
       </a>
       <a routerLink="/cookbooks/new" routerLinkActive="active">
         <app-icon name="upload" /> <span>Publish New</span>

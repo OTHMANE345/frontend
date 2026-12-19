@@ -87,3 +87,10 @@
   .cta { margin-top: 0; margin-left: auto; padding: 0.6rem; }
   .user { padding-top: 0; border-top: none; }
 }
+
+/* Impression (ex : liste de courses) : seul le contenu de la page est imprimé. */
+@media print {
+  .layout { display: block; background: #fff; }
+  .sidebar, .skip-link { display: none; }
+  .content { padding: 0; }
+}

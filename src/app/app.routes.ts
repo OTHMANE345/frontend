@@ -36,6 +36,12 @@ export const routes: Routes = [
         title: 'Cookbook - Heirloom Kitchen',
         loadComponent: () =>
           import('./features/reader/pages/book-detail/book-detail.component').then((m) => m.BookDetailComponent)
+      },
+      // Lecteur : garde-manger, recettes recommandées et liste de courses
+      {
+        path: 'kitchen',
+        title: 'Kitchen Intelligence - Heirloom Kitchen',
+        loadComponent: () => import('./features/kitchen/pages/kitchen/kitchen.component').then((m) => m.KitchenComponent)
       }
     ]
   },
