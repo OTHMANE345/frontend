@@ -37,7 +37,7 @@
     <p class="count">{{ total() }} {{ total() === 1 ? 'cookbook' : 'cookbooks' }}</p>
     <div class="grid">
       @for (book of books(); track book.id) {
-        <app-cookbook-card [book]="book" [link]="['/cook', book.id]" [coverUrl]="coverUrl(book)" [showStatus]="false" />
+        <app-cookbook-card [book]="book" [link]="['/books', book.id]" [coverUrl]="coverUrl(book)" [showStatus]="false" />
       }
     </div>
     @if (hasMore()) {

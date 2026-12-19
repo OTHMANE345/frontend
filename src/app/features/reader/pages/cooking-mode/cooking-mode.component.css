@@ -3,8 +3,8 @@
   display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem);
   width: 100%; max-width: 1100px; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem);
 }
-.intro-cover { aspect-ratio: 3 / 4; overflow: hidden; background: var(--ck-surface-2); border-radius: 1rem; }
-.intro-cover img { width: 100%; height: 100%; object-fit: cover; }
+.intro-cover { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--ck-surface-2); border-radius: 1rem; }
+.intro-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .intro-info { display: flex; flex-direction: column; gap: 1rem; }
 .intro-title { font-family: var(--hk-font-serif); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; outline: none; }
 .by { color: var(--ck-muted); }

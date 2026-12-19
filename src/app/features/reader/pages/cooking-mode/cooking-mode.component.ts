@@ -88,7 +88,7 @@ export class CookingModeComponent {
   protected readonly allIngredients = computed(() => [...new Set(this.steps().flatMap((s) => s.ingredients))]);
   protected readonly cuisineLabel = computed(() => labelOf(CUISINE_OPTIONS, this.book()?.cuisine));
   protected readonly difficultyLabel = computed(() => labelOf(DIFFICULTY_OPTIONS, this.book()?.difficulty));
-  protected readonly exitLink = computed(() => (this.book()?.mine ? ['/cookbooks', this.id()] : ['/explore']));
+  protected readonly exitLink = computed(() => (this.book()?.mine ? ['/cookbooks', this.id()] : ['/books', this.id()]));
 
   protected readonly timer = computed(() => {
     const step = this.step();

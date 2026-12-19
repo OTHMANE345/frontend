@@ -30,6 +30,12 @@ export const routes: Routes = [
         path: 'explore',
         title: 'Explore Recipes - Heirloom Kitchen',
         loadComponent: () => import('./features/reader/pages/explore/explore.component').then((m) => m.ExploreComponent)
+      },
+      {
+        path: 'books/:id',
+        title: 'Cookbook - Heirloom Kitchen',
+        loadComponent: () =>
+          import('./features/reader/pages/book-detail/book-detail.component').then((m) => m.BookDetailComponent)
       }
     ]
   },

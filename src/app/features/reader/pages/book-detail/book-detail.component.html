@@ -1,0 +1,126 @@
+<div class="page">
+  <a routerLink="/explore" class="back-link"><app-icon name="arrow-left" /> Explore</a>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="hero card skeleton-hero" aria-busy="true"><span class="sk sk-cover"></span><span class="sk-lines"><span class="sk"></span><span class="sk"></span><span class="sk short"></span></span></div>
+    }
+    @case ('error') {
+      <div class="state card" role="alert">
+        <app-icon name="alert" />
+        <h2>We couldn't open this cookbook</h2>
+        <p>{{ loadError() }}</p>
+      </div>
+    }
+    @case ('ready') {
+      @if (book(); as book) {
+        <!-- ===== En-tête ===== -->
+        <section class="hero">
+          <div class="cover">
+            @if (coverUrl()) {
+              <img [appSecureSrc]="coverUrl()" [alt]="'Cover of ' + book.title" />
+            } @else {
+              <span class="placeholder" aria-hidden="true">{{ book.title.charAt(0) }}</span>
+            }
+          </div>
+
+          <div class="info">
+            <p class="eyebrow">{{ cuisineLabel() }} · {{ difficultyLabel() }}</p>
+            <h1 class="title">{{ book.title }}</h1>
+            <p class="chef">By <strong>{{ book.author }}</strong></p>
+
+            <div class="rating-line">
+              @if (book.ratingCount) {
+                <app-star-rating [value]="book.ratingAverage" [readonly]="true" />
+                <span><strong>{{ book.ratingAverage }}</strong> · {{ book.ratingCount }} {{ book.ratingCount === 1 ? 'review' : 'reviews' }}</span>
+              } @else {
+                <span class="muted">No reviews yet — be the first to cook it!</span>
+              }
+            </div>
+
+            @if (book.description) { <p class="description">{{ book.description }}</p> }
+
+            <dl class="facts">
+              <div><dt><app-icon name="book" /> Steps</dt><dd>{{ book.steps.length }}</dd></div>
+              @if (totalMinutes()) { <div><dt><app-icon name="clock" /> Active time</dt><dd>{{ totalMinutes() | duration }}</dd></div> }
+              <div><dt><app-icon name="tag" /> Ingredients</dt><dd>{{ ingredients().length }}</dd></div>
+              <div><dt>Value</dt><dd><s>{{ book.price | currency: book.currency }}</s> <span class="free">Free</span></dd></div>
+            </dl>
+
+            <div class="actions">
+              <a class="btn btn-primary" [routerLink]="['/cook', book.id]">
+                <app-icon name="chevron-right" [strokeWidth]="2" />
+                {{ resumeStep() ? 'Resume at step ' + resumeStep() : 'Start cooking' }}
+              </a>
+              <button type="button" class="btn btn-outline" [disabled]="downloading()" (click)="downloadPdf()">
+                <app-icon name="download" /> {{ downloading() ? 'Preparing…' : 'Download PDF' }}
+              </button>
+              @if (book.mine) {
+                <a class="btn btn-ghost" [routerLink]="['/cookbooks', book.id]"><app-icon name="pencil" /> Edit in studio</a>
+              }
+            </div>
+            <p class="pdf-note">
+              <app-icon name="document" /> {{ book.pdfFileName }} · {{ book.pdfSize | fileSize }}
+              @if (book.drmProtected && !book.mine) {
+                · <app-icon name="lock" /> Your copy is personalized with your name (Social DRM).
+              }
+            </p>
+
+            @if (book.tags.length) {
+              <ul class="tags">@for (tag of book.tags; track tag) { <li>#{{ tag }}</li> }</ul>
+            }
+          </div>
+        </section>
+
+        <div class="columns">
+          <!-- ===== Ingrédients ===== -->
+          <section class="card" aria-labelledby="ing-title">
+            <h2 id="ing-title" class="card-title"><app-icon name="tag" /> Mise en place</h2>
+            <ul class="ingredients">
+              @for (ingredient of ingredients(); track ingredient) { <li>{{ ingredient }}</li> }
+            </ul>
+            <a routerLink="/kitchen" class="side-link">Check what you already have at home →</a>
+          </section>
+
+          <!-- ===== Étapes ===== -->
+          <section class="card" aria-labelledby="steps-title">
+            <h2 id="steps-title" class="card-title"><app-icon name="book" /> The recipe, step by step</h2>
+            <ol class="steps">
+              @for (step of book.steps; track step.id; let i = $index) {
+                <li>
+                  <span class="num" aria-hidden="true">{{ i + 1 }}</span>
+                  <div>
+                    <p>{{ step.instruction }}</p>
+                    @if (step.timerMinutes) { <span class="timer"><app-icon name="clock" /> {{ step.timerMinutes | duration }}</span> }
+                  </div>
+                </li>
+              }
+            </ol>
+          </section>
+        </div>
+
+        <!-- ===== Avis ===== -->
+        <section class="card" aria-labelledby="reviews-title">
+          <h2 id="reviews-title" class="card-title">What cooks say</h2>
+          @if (reviews().length) {
+            <ul class="reviews">
+              @for (review of reviews(); track review.id) {
+                <li>
+                  <div class="review-head">
+                    <span class="avatar" aria-hidden="true">{{ review.reviewerName.charAt(0) }}</span>
+                    <strong>{{ review.reviewerName }}</strong>
+                    <app-star-rating [value]="review.rating" [readonly]="true" />
+                  </div>
+                  @if (review.comment) { <p>“{{ review.comment }}”</p> }
+                  <span class="muted">{{ review.createdAt | date: 'mediumDate' }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">No reviews yet. Cook it and share how it turned out!</p>
+          }
+        </section>
+      }
+    }
+  }
+</div>

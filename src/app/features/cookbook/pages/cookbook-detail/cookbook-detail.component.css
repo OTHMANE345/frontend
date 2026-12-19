@@ -1,13 +1,14 @@
 .hero { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; padding: 1.75rem; }
 
 .cover {
+  position: relative;
   aspect-ratio: 3 / 4;
   overflow: hidden;
   background: linear-gradient(160deg, #e9ddd0, #d7c4b1);
   border-radius: var(--hk-radius);
   box-shadow: var(--hk-shadow);
 }
-.cover img { width: 100%; height: 100%; object-fit: cover; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .placeholder {
   display: grid; place-items: center; height: 100%;
   font-family: var(--hk-font-serif); font-size: 5rem; font-weight: 700; color: rgba(110, 42, 26, 0.35);

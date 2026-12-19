@@ -4,8 +4,23 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { StandardResponse } from '../../../core/models/api-response.model';
 import { Page } from '../../../core/models/page.model';
-import { CookBookDetail, CookBookSummary, Cuisine } from '../../cookbook/models/cookbook.model';
+import { CookBookDetail, CookBookSummary, Cuisine, Difficulty } from '../../cookbook/models/cookbook.model';
 import { Review, ReviewPayload } from '../models/review.model';
+
+/** Cookbook publié et tous ses ingrédients (GET /catalog/pantry-index). */
+export interface RecipeIngredients {
+  id: string;
+  title: string;
+  author: string;
+  description: string | null;
+  cuisine: Cuisine;
+  difficulty: Difficulty;
+  hasCover: boolean;
+  totalMinutes: number;
+  ratingAverage: number | null;
+  ratingCount: number;
+  ingredients: string[];
+}
 
 export interface CatalogQuery {
   search?: string | null;
@@ -50,6 +65,18 @@ export class CatalogService {
     return this.http
       .put<StandardResponse<Review>>(`${this.baseUrl}/${id}/reviews/me`, payload)
       .pipe(map((res) => res.data));
+  }
+
+  /** Index des ingrédients de tous les cookbooks publiés (Kitchen Intelligence). */
+  pantryIndex(): Observable<RecipeIngredients[]> {
+    return this.http
+      .get<StandardResponse<RecipeIngredients[]>>(`${this.baseUrl}/pantry-index`)
+      .pipe(map((res) => res.data));
+  }
+
+  /** PDF du cookbook (personnalisé au nom du lecteur si le DRM est activé). */
+  downloadPdf(id: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${id}/pdf`, { responseType: 'blob' });
   }
 
   coverUrl(id: string): string {

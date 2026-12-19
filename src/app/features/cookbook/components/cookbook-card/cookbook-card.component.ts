@@ -47,8 +47,9 @@ import { StatusBadgeComponent } from '../status-badge/status-badge.component';
     }
     .card:hover { transform: translateY(-3px); box-shadow: var(--hk-shadow); }
     .card:focus-visible { outline: 2px solid var(--hk-primary); outline-offset: 2px; }
-    .cover { position: relative; aspect-ratio: 3 / 4; background: linear-gradient(160deg, #e9ddd0, #d7c4b1); }
-    .cover img { width: 100%; height: 100%; object-fit: cover; }
+    .cover { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: linear-gradient(160deg, #e9ddd0, #d7c4b1); }
+    .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .card:hover .cover img { transform: scale(1.05); }
     .placeholder {
       display: grid; place-items: center; height: 100%;
       font-family: var(--hk-font-serif); font-size: 3.5rem; font-weight: 700; color: rgba(110, 42, 26, 0.35);
