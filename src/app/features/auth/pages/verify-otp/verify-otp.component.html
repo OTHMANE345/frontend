@@ -1,0 +1,51 @@
+<app-auth-shell
+  layout="card"
+  panelTheme="warm"
+  panelTitle="Heirloom Kitchen"
+  panelText="Preserving culinary wisdom through digital precision.">
+
+  <h2 class="title">Verify your email</h2>
+  <p class="subtitle">
+    Enter the 6-digit code we sent to<br />
+    <strong class="email">{{ email }}</strong>
+  </p>
+
+  <app-custom-alert type="error" [message]="errorMessage" />
+  <app-custom-alert type="success" [message]="successMessage" />
+
+  <form class="form" [formGroup]="otpForm" (ngSubmit)="onSubmit()" novalidate>
+    <app-custom-input
+      class="otp"
+      label="Verification code"
+      placeholder="••••••"
+      autocomplete="one-time-code"
+      inputmode="numeric"
+      [maxlength]="6"
+      formControlName="otpCode"
+      [error]="otpError" />
+
+    <app-custom-button
+      type="submit"
+      label="Verify code"
+      loadingLabel="Verifying..."
+      [fullWidth]="true"
+      [loading]="isLoading" />
+  </form>
+
+  <p class="muted center resend">
+    Didn't receive anything?
+    <button type="button" class="link" [disabled]="countdown > 0 || isResending" (click)="onResendOtp()">
+      @if (isResending) {
+        Sending...
+      } @else if (countdown > 0) {
+        Resend in {{ countdown }}s
+      } @else {
+        Resend code
+      }
+    </button>
+  </p>
+
+  <p class="muted center">
+    <a routerLink="/login" class="link">Back to login</a>
+  </p>
+</app-auth-shell>

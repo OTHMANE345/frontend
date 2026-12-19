@@ -1,0 +1,53 @@
+<app-auth-shell
+  layout="card"
+  panelTheme="warm"
+  panelTitle="Heirloom Kitchen"
+  panelText="Preserving culinary wisdom through digital precision.">
+
+  <h2 class="title">Welcome Back</h2>
+  <p class="subtitle">Sign in to access your digital library and saved techniques.</p>
+
+  <app-custom-alert type="error" [message]="errorMessage" />
+  <app-custom-alert type="info" [message]="infoMessage" />
+
+  <form class="form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+    <app-custom-input
+      label="Email address"
+      type="email"
+      placeholder="chef@heirloom.com"
+      autocomplete="email"
+      formControlName="email"
+      [error]="emailError" />
+
+    <app-custom-input
+      label="Password"
+      type="password"
+      placeholder="••••••••"
+      autocomplete="current-password"
+      formControlName="password"
+      [error]="passwordError">
+      <button labelAction type="button" (click)="onForgotPassword()">Forgot password?</button>
+    </app-custom-input>
+
+    <label class="remember">
+      <input type="checkbox" formControlName="rememberMe" />
+      <span>Keep me signed in for 30 days</span>
+    </label>
+
+    <app-custom-button
+      type="submit"
+      label="Enter the Kitchen"
+      loadingLabel="Signing in..."
+      [fullWidth]="true"
+      [loading]="isLoading">
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+      </svg>
+    </app-custom-button>
+  </form>
+
+  <div class="signup center">
+    <p class="muted">Don't have an account yet?</p>
+    <a routerLink="/register" class="signup-btn">Sign up for free</a>
+  </div>
+</app-auth-shell>

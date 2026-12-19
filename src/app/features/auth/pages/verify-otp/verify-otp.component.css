@@ -1,0 +1,10 @@
+.email { color: var(--hk-text); }
+
+/* Champ OTP : gros chiffres espacés */
+.otp ::ng-deep input {
+  font-size: 1.4rem;
+  letter-spacing: 0.6em;
+  text-align: center;
+}
+
+.resend { margin-top: 1.75rem; margin-bottom: 0.5rem; }

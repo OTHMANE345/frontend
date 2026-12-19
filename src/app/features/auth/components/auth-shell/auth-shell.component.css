@@ -1,0 +1,81 @@
+:host { display: block; }
+
+.page {
+  font-family: var(--hk-font-sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--hk-bg);
+  color: var(--hk-text);
+}
+.main { flex: 1; display: flex; }
+
+/* ---------- Layout "card" (Login) ---------- */
+.shell { display: grid; width: 100%; }
+.shell-card {
+  grid-template-columns: 0.9fr 1fr;
+  max-width: 940px;
+  min-height: 540px;
+  margin: auto;
+  overflow: hidden;
+  background: var(--hk-surface);
+  border-radius: var(--hk-radius-lg);
+  box-shadow: var(--hk-shadow);
+}
+.page:not(.page-split) .main { padding: clamp(1rem, 5vw, 3.5rem) 1rem; }
+
+/* ---------- Layout "split" (Sign Up) ---------- */
+.shell-split { grid-template-columns: 1fr 1fr; }
+.shell-split .content { background: var(--hk-surface); }
+
+/* ---------- Panneau visuel ---------- */
+.panel {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  color: #fff;
+}
+/* Photos : Unsplash (licence libre, usage commercial autorisé) — src/assets/images/auth/ */
+.panel-warm {
+  /* Voile terracotta par-dessus la photo pour garder le dégradé chaud du design */
+  background:
+    linear-gradient(170deg, rgba(247, 233, 225, 0.55) 0%, rgba(214, 137, 112, 0.7) 55%, rgba(160, 58, 34, 0.92) 100%),
+    url('/assets/images/auth/login-ingredients.jpg') center / cover no-repeat;
+  background-color: #d07a62;
+}
+.panel-photo {
+  /* Voile sombre + léger désaturé pour l'ambiance du design et la lisibilité du texte blanc */
+  background:
+    linear-gradient(180deg, rgba(20, 16, 12, 0.15) 0%, rgba(20, 16, 12, 0.45) 45%, rgba(20, 16, 12, 0.88) 100%),
+    url('/assets/images/auth/signup-kitchen.jpg') 60% center / cover no-repeat;
+  background-color: #3a3530;
+}
+.panel-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(120, 110, 100, 0.25);
+  mix-blend-mode: saturation;
+  pointer-events: none;
+}
+.panel-content { position: relative; max-width: 30rem; text-shadow: 0 1px 12px rgba(40, 20, 10, 0.35); }
+.panel-title {
+  font-family: var(--hk-font-serif);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+.panel-title-lg { font-size: clamp(1.9rem, 3.6vw, 2.75rem); margin-bottom: 1rem; }
+.panel-text { font-size: 0.82rem; line-height: 1.6; opacity: 0.92; }
+
+/* ---------- Zone formulaire ---------- */
+.content { display: flex; align-items: center; justify-content: center; padding: clamp(1.75rem, 5vw, 3.25rem); }
+.content-inner { width: 100%; max-width: 380px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 820px) {
+  .shell-card, .shell-split { grid-template-columns: 1fr; }
+  .panel { min-height: 180px; }
+}

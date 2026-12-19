@@ -1,29 +1,18 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './pages/login/login.component';
-import { ProductCardsComponent } from './pages/product-cards/product-cards.component';
-import { TableComponent } from './pages/table/table.component';
-import { NavbarSidebarComponent } from './pages/navbar-sidebar/navbar-sidebar.component';
-import { HomeComponent } from './pages/home/home.component';
 
 export const routes: Routes = [
-    {
-        path: 'login',
-        component: LoginComponent
-    },
-    {
-        path: 'productCards',
-        component: ProductCardsComponent
-    },
-    {
-        path: 'table',
-        component: TableComponent
-    },
-    {
-        path: 'nav',
-        component: NavbarSidebarComponent
-    },
-    {
-        path: 'home',
-        component: HomeComponent
-    }
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+
+  // Pages d'authentification (login, register, verify-otp) — lazy loading
+  { path: '', loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES) },
+
+  // Anciennes pages (src/app/pages)
+  { path: 'home', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent) },
+  { path: 'productCards', loadComponent: () => import('./pages/product-cards/product-cards.component').then((m) => m.ProductCardsComponent) },
+  { path: 'table', loadComponent: () => import('./pages/table/table.component').then((m) => m.TableComponent) },
+  { path: 'nav', loadComponent: () => import('./pages/navbar-sidebar/navbar-sidebar.component').then((m) => m.NavbarSidebarComponent) },
+  // '/login' est maintenant la nouvelle page auth → l'ancienne est sur '/old-login'
+  { path: 'old-login', loadComponent: () => import('./pages/login/login.component').then((m) => m.LoginComponent) },
+
+  { path: '**', redirectTo: 'login' }
 ];

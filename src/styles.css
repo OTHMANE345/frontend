@@ -1,10 +1,50 @@
 @import url("https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Inter:wght@400;500;600;700&display=swap");
+
+/* =========================================================
+   Thème "Heirloom Kitchen" (design login / sign up)
+   Tous les composants auth + custom-components utilisent ces variables.
+   ========================================================= */
+:root {
+  --hk-font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --hk-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --hk-bg: #f6f1ea;            /* fond crème de la page */
+  --hk-surface: #fdfbf7;       /* carte / formulaire */
+  --hk-surface-muted: #f0e9df; /* fond des inputs, footer */
+  --hk-border: #e3d9cc;
+
+  --hk-primary: #a8321e;       /* rouge terracotta (boutons) */
+  --hk-primary-hover: #8c2716;
+  --hk-primary-soft: #f6e4dc;
+  --hk-heading: #6e2a1a;       /* titres brun-rouge */
+
+  --hk-text: #2b2420;
+  --hk-text-muted: #7c7068;
+  --hk-danger: #b42318;
+  --hk-success: #2f6b3a;
+
+  --hk-radius: 0.5rem;
+  --hk-radius-lg: 0.875rem;
+  --hk-shadow: 0 18px 40px -18px rgba(78, 45, 28, 0.35);
+}
 
 * {
   padding: 0;
   margin: 0;
   box-sizing: border-box;
+}
+
+/* La police est définie sur body puis héritée (un composant peut la surcharger sur son conteneur). */
+body {
   font-family: "Lato", sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 :root {

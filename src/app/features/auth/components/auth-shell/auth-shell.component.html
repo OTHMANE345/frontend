@@ -1,0 +1,26 @@
+<div class="page" [class.page-split]="layout === 'split'">
+  @if (showNavbar) {
+    <app-auth-navbar />
+  }
+
+  <main class="main">
+    <section class="shell" [class.shell-card]="layout === 'card'" [class.shell-split]="layout === 'split'">
+      <aside class="panel" [class.panel-warm]="panelTheme === 'warm'" [class.panel-photo]="panelTheme === 'photo'">
+        <div class="panel-content">
+          <h1 class="panel-title" [class.panel-title-lg]="layout === 'split'">{{ panelTitle }}</h1>
+          @if (panelText) {
+            <p class="panel-text">{{ panelText }}</p>
+          }
+        </div>
+      </aside>
+
+      <div class="content">
+        <div class="content-inner">
+          <ng-content></ng-content>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <app-auth-footer />
+</div>
