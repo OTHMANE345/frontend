@@ -1,0 +1,116 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">My Cookbooks</h1>
+      <p class="page-subtitle">Every heirloom you've uploaded — drafts in progress and published collections.</p>
+    </div>
+    <a routerLink="/cookbooks/new" class="primary-link"><app-icon name="plus" [strokeWidth]="2" /> New cookbook</a>
+  </header>
+
+  <!-- ===== Filtres ===== -->
+  <div class="toolbar" role="search">
+    <label class="search">
+      <app-icon name="search" />
+      <span class="sr-only">Search cookbooks</span>
+      <input type="search" [formControl]="searchControl" placeholder="Search by title or author…" />
+    </label>
+
+    <label class="sr-only" for="cuisine-filter">Cuisine</label>
+    <select id="cuisine-filter" class="control select" (change)="onCuisineChange($event)">
+      <option value="" [selected]="!query().cuisine">All cuisines</option>
+      @for (c of cuisines; track c.value) {
+        <option [value]="c.value" [selected]="c.value === query().cuisine">{{ c.label }}</option>
+      }
+    </select>
+
+    <label class="sr-only" for="sort">Sort by</label>
+    <select id="sort" class="control select" (change)="onSortChange($event)">
+      @for (s of sortOptions; track s.value) {
+        <option [value]="s.value" [selected]="s.value === query().sort">{{ s.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Filter by status">
+    @for (tab of statusTabs; track tab.label) {
+      <button type="button" role="tab" class="tab"
+              [class.active]="query().status === tab.value"
+              [attr.aria-selected]="query().status === tab.value"
+              (click)="setStatus(tab.value)">
+        {{ tab.label }}
+      </button>
+    }
+    @if (page(); as p) {
+      <span class="count">{{ p.totalElements }} {{ p.totalElements === 1 ? 'cookbook' : 'cookbooks' }}</span>
+    }
+  </div>
+
+  <!-- ===== Résultats ===== -->
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="grid" aria-busy="true" aria-label="Loading cookbooks">
+        @for (s of skeletons; track s) {
+          <div class="skeleton"><span class="sk-cover"></span><span class="sk-line"></span><span class="sk-line short"></span></div>
+        }
+      </div>
+    }
+
+    @case ('error') {
+      <div class="state card" role="alert">
+        <app-icon name="alert" />
+        <h2>Something went wrong</h2>
+        <p>{{ errorText() }}</p>
+        <button type="button" class="primary-link" (click)="retry()">Try again</button>
+      </div>
+    }
+
+    @case ('ready') {
+      @if (page(); as p) {
+        @if (p.content.length) {
+          <div class="grid">
+            @if (p.first && !hasFilters()) {
+              <a routerLink="/cookbooks/new" class="add-tile">
+                <span class="add-icon"><app-icon name="plus" [strokeWidth]="2" /></span>
+                <span>Add book</span>
+              </a>
+            }
+            @for (book of p.content; track book.id) {
+              <app-cookbook-card [book]="book" [link]="['/cookbooks', book.id]" [coverUrl]="coverUrl(book)" />
+            }
+          </div>
+
+          @if (p.totalPages > 1) {
+            <nav class="pagination" aria-label="Pagination">
+              <button type="button" class="icon-btn" [disabled]="p.first" aria-label="Previous page" (click)="goToPage(p.page - 1)">
+                <app-icon name="chevron-left" />
+              </button>
+              @for (n of pageNumbers(); track n) {
+                <button type="button" class="page-btn" [class.active]="n === p.page"
+                        [attr.aria-current]="n === p.page ? 'page' : null" (click)="goToPage(n)">
+                  {{ n + 1 }}
+                </button>
+              }
+              <button type="button" class="icon-btn" [disabled]="p.last" aria-label="Next page" (click)="goToPage(p.page + 1)">
+                <app-icon name="chevron-right" />
+              </button>
+            </nav>
+          }
+        } @else if (hasFilters()) {
+          <div class="state card">
+            <app-icon name="search" />
+            <h2>No cookbook matches your filters</h2>
+            <p>Try another keyword or clear the filters.</p>
+            <button type="button" class="secondary-link" (click)="clearFilters()">Clear filters</button>
+          </div>
+        } @else {
+          <div class="state card">
+            <app-icon name="book" />
+            <h2>Your library is empty</h2>
+            <p>Upload your first cookbook PDF and turn your family recipes into a beautiful digital edition.</p>
+            <a routerLink="/cookbooks/new" class="primary-link"><app-icon name="plus" [strokeWidth]="2" /> Publish your first cookbook</a>
+          </div>
+        }
+      }
+    }
+  }
+</div>

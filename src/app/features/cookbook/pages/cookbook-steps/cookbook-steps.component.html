@@ -1,0 +1,150 @@
+<div class="page">
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="state" aria-busy="true"><span class="spinner" aria-hidden="true"></span><p>Loading your cookbook…</p></div>
+    }
+    @case ('error') {
+      <div class="state card" role="alert">
+        <app-icon name="alert" />
+        <h2>We couldn't open this cookbook</h2>
+        <p>{{ loadError() }}</p>
+        <a routerLink="/cookbooks" class="back-link">Back to my cookbooks</a>
+      </div>
+    }
+    @case ('ready') {
+      @if (book(); as book) {
+        <header class="page-header">
+          <div>
+            <a [routerLink]="['/cookbooks', book.id]" class="back-link"><app-icon name="arrow-left" /> {{ book.title }}</a>
+            <h1 class="page-title">Cooking Preparation</h1>
+            <p class="page-subtitle">
+              Define the journey of your dish. Break down complex techniques into manageable, sensory-driven steps.
+            </p>
+          </div>
+          <div class="summary">
+            <span><strong>{{ steps.length }}</strong> {{ steps.length === 1 ? 'step' : 'steps' }}</span>
+            @if (totalMinutes()) {
+              <span><app-icon name="clock" /> {{ totalMinutes() | duration }}</span>
+            }
+            <a [routerLink]="['/cookbooks', book.id]" class="preview-link"><app-icon name="eye" /> Preview</a>
+          </div>
+        </header>
+
+        <app-publish-stepper [current]="2" />
+
+        <app-custom-alert type="error" [message]="errorMessage()" />
+
+        <form [formGroup]="form" (ngSubmit)="save('publish')" novalidate>
+          <ol class="steps" formArrayName="steps">
+            @for (step of steps.controls; track step; let i = $index; let first = $first; let last = $last) {
+              <li class="step card" [formGroupName]="i">
+                <div class="step-side">
+                  <span class="step-number" aria-hidden="true">{{ i + 1 }}</span>
+                  <button type="button" class="icon-btn" [disabled]="first || !!saving()"
+                          [attr.aria-label]="'Move step ' + (i + 1) + ' up'" (click)="moveStep(i, -1)">
+                    <app-icon name="chevron-up" />
+                  </button>
+                  <button type="button" class="icon-btn" [disabled]="last || !!saving()"
+                          [attr.aria-label]="'Move step ' + (i + 1) + ' down'" (click)="moveStep(i, 1)">
+                    <app-icon name="chevron-down" />
+                  </button>
+                </div>
+
+                <div class="step-main">
+                  <div class="field">
+                    <label class="field-label" [for]="'instruction-' + i">Instruction text <span class="sr-only">for step {{ i + 1 }}</span></label>
+                    <textarea class="control" rows="4" maxlength="4000" formControlName="instruction"
+                              [id]="'instruction-' + i"
+                              placeholder="e.g. Zest the blood oranges carefully, avoiding the bitter white pith…"
+                              [class.invalid]="step.controls.instruction.touched && step.controls.instruction.invalid"
+                              [attr.aria-invalid]="step.controls.instruction.touched && step.controls.instruction.invalid"></textarea>
+                    @if (step.controls.instruction.touched && step.controls.instruction.hasError('required')) {
+                      <span class="field-error">Describe what to do in this step.</span>
+                    }
+                  </div>
+
+                  <div class="step-row">
+                    <div class="field">
+                      <label class="field-label" [for]="'ingredients-' + i">Linked ingredients</label>
+                      <app-chip-input formControlName="ingredients" [inputId]="'ingredients-' + i"
+                                      placeholder="e.g. 2 blood oranges — press Enter" [max]="30" [maxLength]="80" />
+                    </div>
+
+                    <div class="field timer">
+                      <label class="field-label" [for]="'timer-' + i">Cooking timer</label>
+                      <div class="with-suffix">
+                        <input class="control" type="number" min="0" max="1440" step="1" inputmode="numeric"
+                               formControlName="timerMinutes" placeholder="0" [id]="'timer-' + i"
+                               [class.invalid]="step.controls.timerMinutes.invalid" />
+                        <span class="suffix">min</span>
+                      </div>
+                      @if (step.controls.timerMinutes.invalid) {
+                        <span class="field-error">Between 0 and 1440 min.</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="step-media">
+                  <span class="field-label">Step media</span>
+                  @if (step.controls.media.value.preview; as preview) {
+                    <figure class="media-preview">
+                      <img [src]="preview" [alt]="'New photo for step ' + (i + 1)" />
+                      <button type="button" class="icon-btn danger remove" aria-label="Remove photo" [disabled]="!!saving()" (click)="removeImage(i)">
+                        <app-icon name="trash" />
+                      </button>
+                    </figure>
+                  } @else if (step.controls.media.value.hasExisting && !step.controls.media.value.remove) {
+                    <figure class="media-preview">
+                      <img [appSecureSrc]="existingImageUrl(step)" [alt]="'Photo for step ' + (i + 1)" />
+                      <button type="button" class="icon-btn danger remove" aria-label="Remove photo" [disabled]="!!saving()" (click)="removeImage(i)">
+                        <app-icon name="trash" />
+                      </button>
+                    </figure>
+                  } @else {
+                    <app-file-drop-zone [accept]="imageTypes" [maxSizeMb]="maxImageMb" icon="photo"
+                                        label="Add a photo" [compact]="true" [disabled]="!!saving()"
+                                        (fileSelected)="onImageSelected(i, $event)" />
+                  }
+                </div>
+
+                <button type="button" class="icon-btn danger delete" [disabled]="!!saving()"
+                        [attr.aria-label]="'Delete step ' + (i + 1)" (click)="removeStep(i)">
+                  <app-icon name="trash" />
+                </button>
+              </li>
+            }
+          </ol>
+
+          @if (steps.length < maxSteps) {
+            <button type="button" class="add-step" [disabled]="!!saving()" (click)="addStep()">
+              <app-icon name="plus" [strokeWidth]="2" />
+              <span>Add another step</span>
+            </button>
+          }
+
+          <div class="action-bar">
+            <span class="action-status" [class.dirty]="hasPendingChanges()" aria-live="polite">
+              @if (hasPendingChanges()) {
+                <app-icon name="pencil" /> Unsaved changes
+              } @else if (lastSavedAt()) {
+                <app-icon name="check" /> Changes saved at {{ lastSavedAt() | date: 'shortTime' }}
+              } @else {
+                <app-icon name="check" /> Up to date
+              }
+            </span>
+
+            <div class="header-actions">
+              <app-custom-button variant="outline" size="sm" label="Save Draft" loadingLabel="Saving…"
+                                 [loading]="saving() === 'draft'" [disabled]="!!saving()" (clicked)="save('draft')" />
+              <app-custom-button type="submit" size="sm"
+                                 [label]="book.status === 'PUBLISHED' ? 'Save & View' : 'Finalize & Publish'"
+                                 loadingLabel="Publishing…"
+                                 [loading]="saving() === 'publish'" [disabled]="!!saving()" />
+            </div>
+          </div>
+        </form>
+      }
+    }
+  }
+</div>

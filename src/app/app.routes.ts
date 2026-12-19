@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  // Page d'accueil = la bibliothèque (authGuard redirige vers /login si besoin)
+  { path: '', redirectTo: 'cookbooks', pathMatch: 'full' },
 
   // Pages d'authentification (login, register, verify-otp) — lazy loading
   { path: '', loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES) },
@@ -14,5 +16,17 @@ export const routes: Routes = [
   // '/login' est maintenant la nouvelle page auth → l'ancienne est sur '/old-login'
   { path: 'old-login', loadComponent: () => import('./pages/login/login.component').then((m) => m.LoginComponent) },
 
-  { path: '**', redirectTo: 'login' }
+  // Pages connectées affichées dans la mise en page "Studio" (barre latérale)
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/cookbook/components/studio-shell/studio-shell.component').then((m) => m.StudioShellComponent),
+    children: [
+      // Chef : création, étapes, liste et détail de SES cookbooks
+      { path: 'cookbooks', loadChildren: () => import('./features/cookbook/cookbook.routes').then((m) => m.COOKBOOK_ROUTES) }
+    ]
+  },
+
+  { path: '**', redirectTo: 'cookbooks' }
 ];

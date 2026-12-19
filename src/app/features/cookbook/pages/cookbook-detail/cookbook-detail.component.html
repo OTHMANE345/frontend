@@ -1,0 +1,142 @@
+<div class="page">
+  <a routerLink="/cookbooks" class="back-link"><app-icon name="arrow-left" /> My cookbooks</a>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="state" aria-busy="true"><span class="spinner" aria-hidden="true"></span><p>Loading…</p></div>
+    }
+
+    @case ('error') {
+      <div class="state card" role="alert">
+        <app-icon name="alert" />
+        <h2>We couldn't open this cookbook</h2>
+        <p>{{ loadError() }}</p>
+      </div>
+    }
+
+    @case ('ready') {
+      @if (book(); as book) {
+        @if (book.status === 'DRAFT') {
+          <app-publish-stepper [current]="book.steps.length ? 3 : 2" />
+        }
+
+        <app-custom-alert type="error" [message]="actionError()" />
+
+        <!-- ===== En-tête ===== -->
+        <section class="hero card">
+          <div class="cover">
+            @if (coverUrl() && !coverFailed()) {
+              <img [appSecureSrc]="coverUrl()" [alt]="'Cover of ' + book.title" (loadFailed)="coverFailed.set(true)" />
+            } @else {
+              <span class="placeholder" aria-hidden="true">{{ book.title.charAt(0) }}</span>
+            }
+          </div>
+
+          <div class="info">
+            <div class="badges">
+              <app-status-badge [status]="book.status" />
+              <span class="chip">{{ cuisineLabel() }}</span>
+              @if (book.drmProtected) {
+                <span class="chip"><app-icon name="lock" /> DRM protected</span>
+              }
+            </div>
+
+            <h1 class="page-title">{{ book.title }}</h1>
+            <p class="author">By <strong>{{ book.author }}</strong></p>
+
+            @if (book.description) {
+              <p class="description">{{ book.description }}</p>
+            }
+
+            <dl class="facts">
+              <div><dt>Price</dt><dd>{{ book.price | currency: book.currency }}</dd></div>
+              <div><dt>Difficulty</dt><dd>{{ difficultyLabel() }}</dd></div>
+              <div><dt>Steps</dt><dd>{{ book.steps.length }}</dd></div>
+              <div><dt>Rating</dt><dd>{{ book.ratingCount ? '★ ' + book.ratingAverage + ' (' + book.ratingCount + ')' : '—' }}</dd></div>
+              @if (totalMinutes()) {
+                <div><dt>Total time</dt><dd>{{ totalMinutes() | duration }}</dd></div>
+              }
+            </dl>
+
+            @if (book.tags.length) {
+              <ul class="tags" aria-label="Tags">
+                @for (tag of book.tags; track tag) { <li class="tag">#{{ tag }}</li> }
+              </ul>
+            }
+
+            <div class="actions">
+              @if (book.status === 'DRAFT') {
+                <app-custom-button size="sm" label="Publish" loadingLabel="Publishing…"
+                                   [loading]="pending() === 'publish'" [disabled]="!!pending() || !book.steps.length"
+                                   (clicked)="publish()" />
+              }
+              <a class="link-btn" [routerLink]="['/cookbooks', book.id, 'steps']">
+                <app-icon name="pencil" /> {{ book.steps.length ? 'Edit steps' : 'Add steps' }}
+              </a>
+              @if (book.steps.length) {
+                <a class="link-btn" [routerLink]="['/cook', book.id]"><app-icon name="eye" /> Cooking mode</a>
+              }
+              <app-custom-button variant="outline" size="sm" label="Download PDF" loadingLabel="Downloading…"
+                                 [loading]="pending() === 'download'" [disabled]="!!pending()"
+                                 (clicked)="downloadPdf()" />
+              <app-custom-button variant="link" size="sm" label="Delete" loadingLabel="Deleting…" class="delete"
+                                 [loading]="pending() === 'delete'" [disabled]="!!pending()"
+                                 (clicked)="delete()" />
+            </div>
+
+            @if (book.status === 'DRAFT' && !book.steps.length) {
+              <p class="field-hint">Add at least one cooking step to publish this cookbook.</p>
+            }
+
+            <p class="file">
+              <app-icon name="document" />
+              {{ book.pdfFileName }} · {{ book.pdfSize | fileSize }}
+              · Created {{ book.createdAt | date: 'mediumDate' }}
+            </p>
+          </div>
+        </section>
+
+        <!-- ===== Étapes ===== -->
+        <section aria-labelledby="steps-title">
+          <h2 id="steps-title" class="section-title">Cooking steps</h2>
+
+          @if (book.steps.length) {
+            <ol class="timeline">
+              @for (step of book.steps; track step.id; let i = $index) {
+                <li class="step card">
+                  <span class="step-number" aria-hidden="true">{{ i + 1 }}</span>
+                  <div class="step-body">
+                    <h3 class="sr-only">Step {{ i + 1 }}</h3>
+                    <p class="instruction">{{ step.instruction }}</p>
+                    @if (step.ingredients.length || step.timerMinutes) {
+                      <div class="step-meta">
+                        @if (step.timerMinutes) {
+                          <span class="timer"><app-icon name="clock" /> {{ step.timerMinutes | duration }}</span>
+                        }
+                        @for (ingredient of step.ingredients; track ingredient) {
+                          <span class="chip">{{ ingredient }}</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                  @if (step.hasImage) {
+                    <img class="step-image" [appSecureSrc]="stepImageUrl(step.id)" [alt]="'Step ' + (i + 1)" loading="lazy" />
+                  }
+                </li>
+              }
+            </ol>
+          } @else {
+            <div class="state card">
+              <app-icon name="book" />
+              <h2>No steps yet</h2>
+              <p>Break your recipe down into clear, sensory-driven steps for your readers.</p>
+              <a class="link-btn primary" [routerLink]="['/cookbooks', book.id, 'steps']">
+                <app-icon name="plus" [strokeWidth]="2" /> Add cooking steps
+              </a>
+            </div>
+          }
+        </section>
+      }
+    }
+  }
+</div>

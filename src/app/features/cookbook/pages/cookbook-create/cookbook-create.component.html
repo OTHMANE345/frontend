@@ -1,0 +1,201 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <a routerLink="/cookbooks" class="back-link"><app-icon name="arrow-left" /> My cookbooks</a>
+      <h1 class="page-title">Publish New Heirloom</h1>
+      <p class="page-subtitle">Convert your culinary legacy into a professional digital format.</p>
+    </div>
+  </header>
+
+  <app-publish-stepper [current]="1" />
+
+  <app-custom-alert type="error" [message]="errorMessage()" />
+
+  <form class="layout" [formGroup]="form" (ngSubmit)="save('continue')" novalidate>
+    <!-- ===== Colonne gauche : fichiers ===== -->
+    <div class="column">
+      <section class="card" aria-labelledby="pdf-title">
+        <h2 id="pdf-title" class="card-title"><app-icon name="document" /> Cookbook PDF</h2>
+
+        @if (pdf(); as file) {
+          <div class="file">
+            <span class="file-icon"><app-icon name="document" /></span>
+            <div class="file-info">
+              <strong>{{ file.name }}</strong>
+              <span>{{ file.size | fileSize }} · PDF</span>
+            </div>
+            <button type="button" class="icon-btn danger" aria-label="Remove PDF" [disabled]="!!saving()" (click)="removePdf()">
+              <app-icon name="trash" />
+            </button>
+          </div>
+        } @else {
+          <app-file-drop-zone
+            accept="application/pdf"
+            [maxSizeMb]="maxPdfMb"
+            icon="document"
+            label="Drag & drop your PDF"
+            [hint]="'Or click to browse from your computer (max ' + maxPdfMb + ' MB)'"
+            [invalid]="pdfMissing()"
+            (fileSelected)="onPdfSelected($event)" />
+          @if (pdfMissing()) {
+            <p class="field-error" role="alert">A PDF file is required.</p>
+          }
+        }
+      </section>
+
+      <section class="card" aria-labelledby="cover-title">
+        <h2 id="cover-title" class="card-title"><app-icon name="photo" /> Cover Image <span class="optional">optional</span></h2>
+
+        @if (coverPreview(); as preview) {
+          <figure class="cover-preview">
+            <img [src]="preview" alt="Cover preview" />
+            <button type="button" class="icon-btn danger remove" aria-label="Remove cover image" [disabled]="!!saving()" (click)="removeCover()">
+              <app-icon name="trash" />
+            </button>
+          </figure>
+        } @else {
+          <app-file-drop-zone
+            [accept]="imageTypes"
+            [maxSizeMb]="maxImageMb"
+            icon="photo"
+            label="Add a cover image"
+            hint="JPG, PNG or WEBP · max 5 MB"
+            (fileSelected)="onCoverSelected($event)" />
+        }
+        <p class="field-hint">High resolution, portrait ratio (3:4) recommended.</p>
+      </section>
+    </div>
+
+    <!-- ===== Colonne droite : informations ===== -->
+    <div class="column">
+      <section class="card" aria-labelledby="details-title">
+        <h2 id="details-title" class="card-title">Essential Details</h2>
+
+        <div class="fields">
+          <div class="field">
+            <label class="field-label" for="title">Book title</label>
+            <input id="title" class="control" formControlName="title" placeholder="e.g. The Coastal Kitchen: Vol. 1"
+                   maxlength="150" [class.invalid]="errorFor('title')" [attr.aria-invalid]="!!errorFor('title')" />
+            @if (errorFor('title'); as error) { <span class="field-error">{{ error }}</span> }
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label class="field-label" for="author">Author name</label>
+              <input id="author" class="control" formControlName="author" placeholder="Your full name" autocomplete="name"
+                     maxlength="120" [class.invalid]="errorFor('author')" [attr.aria-invalid]="!!errorFor('author')" />
+              @if (errorFor('author'); as error) { <span class="field-error">{{ error }}</span> }
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="cuisine">Cuisine category</label>
+              <select id="cuisine" class="control" formControlName="cuisine"
+                      [class.invalid]="errorFor('cuisine')" [attr.aria-invalid]="!!errorFor('cuisine')">
+                <option [ngValue]="null" disabled>Select category</option>
+                @for (c of cuisines; track c.value) {
+                  <option [ngValue]="c.value">{{ c.label }}</option>
+                }
+              </select>
+              @if (errorFor('cuisine'); as error) { <span class="field-error">{{ error }}</span> }
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label class="field-label" for="price">Retail price</label>
+              <input id="price" class="control" type="number" formControlName="price" placeholder="29.99"
+                     min="0" step="0.01" inputmode="decimal"
+                     [class.invalid]="errorFor('price')" [attr.aria-invalid]="!!errorFor('price')" />
+              @if (errorFor('price'); as error) { <span class="field-error">{{ error }}</span> }
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="currency">Currency</label>
+              <select id="currency" class="control" formControlName="currency">
+                @for (c of currencies; track c.value) {
+                  <option [ngValue]="c.value">{{ c.label }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="description">Description <span class="optional">(optional)</span></label>
+            <textarea id="description" class="control" formControlName="description" rows="4" maxlength="2000"
+                      placeholder="What makes this collection special?"
+                      [class.invalid]="errorFor('description')"></textarea>
+            <span class="field-hint counter">{{ form.controls.description.value.length }} / 2000</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card advanced" aria-labelledby="advanced-title">
+        <h2 id="advanced-title" class="card-title"><app-icon name="tag" /> Advanced Settings</h2>
+
+        <div class="fields">
+          <div class="field">
+            <label class="field-label" for="tags">Search tags</label>
+            <app-chip-input formControlName="tags" inputId="tags" placeholder="e.g. vegan, quick prep — press Enter" [max]="10" />
+            <span class="field-hint">Up to 10 tags to help readers find your book.</span>
+          </div>
+
+          <fieldset class="field">
+            <legend class="field-label">Difficulty level</legend>
+            <div class="pills">
+              @for (d of difficulties; track d.value) {
+                <label class="pill">
+                  <input type="radio" formControlName="difficulty" [value]="d.value" />
+                  {{ d.label }}
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <label class="toggle">
+            <input type="checkbox" formControlName="drmProtected" />
+            <span>
+              <strong><app-icon name="lock" /> Enable Social DRM Protection</strong>
+              <small>Stamps the purchaser's email on every page to prevent unauthorized sharing.</small>
+            </span>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== Barre d'actions ===== -->
+    <div class="action-bar">
+      @if (saving()) {
+        <div class="saving">
+          <span class="action-status">Uploading… {{ progress() }}%</span>
+          <div class="progress" role="progressbar" aria-label="Upload progress"
+               [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100">
+            <span [style.width.%]="progress()"></span>
+          </div>
+        </div>
+      } @else {
+        <span class="action-status" [class.dirty]="hasPendingChanges()">
+          <app-icon [name]="hasPendingChanges() ? 'pencil' : 'check'" />
+          {{ hasPendingChanges() ? 'Unsaved changes' : 'Nothing to save yet' }}
+        </span>
+      }
+
+      <div class="header-actions">
+        <app-custom-button
+          variant="outline"
+          size="sm"
+          label="Save Draft"
+          loadingLabel="Saving…"
+          [loading]="saving() === 'draft'"
+          [disabled]="!!saving()"
+          (clicked)="save('draft')" />
+        <app-custom-button
+          type="submit"
+          size="sm"
+          label="Save & Continue"
+          loadingLabel="Saving…"
+          [loading]="saving() === 'continue'"
+          [disabled]="!!saving()" />
+      </div>
+    </div>
+  </form>
+</div>

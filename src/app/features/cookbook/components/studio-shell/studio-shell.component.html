@@ -1,0 +1,43 @@
+<div class="layout">
+  <a class="skip-link" href="#studio-main">Skip to content</a>
+
+  <aside class="sidebar">
+    <a routerLink="/cookbooks" class="brand">
+      <span class="brand-name">Publisher Studio</span>
+      <span class="brand-sub">Heirloom Kitchen</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <span class="nav-section">Read &amp; cook</span>
+      <a routerLink="/explore" routerLinkActive="active">
+        <app-icon name="search" /> <span>Explore</span>
+      </a>
+      <span class="nav-section">Publisher studio</span>
+      <a routerLink="/cookbooks" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <app-icon name="grid" /> <span>My Cookbooks</span>
+      </a>
+      <a routerLink="/cookbooks/new" routerLinkActive="active">
+        <app-icon name="upload" /> <span>Publish New</span>
+      </a>
+    </nav>
+
+    <a routerLink="/cookbooks/new" class="cta">
+      <app-icon name="plus" [strokeWidth]="2" /> <span>Add New Cookbook</span>
+    </a>
+
+    <div class="user">
+      <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+      <div class="user-info">
+        <span class="user-name">{{ user()?.fullName }}</span>
+        <span class="user-email">{{ user()?.email }}</span>
+      </div>
+      <button type="button" class="logout" aria-label="Log out" title="Log out" (click)="logout()">
+        <app-icon name="logout" />
+      </button>
+    </div>
+  </aside>
+
+  <main id="studio-main" class="content" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>
